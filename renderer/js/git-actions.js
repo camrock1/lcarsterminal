@@ -1,11 +1,17 @@
 function initGitActions() {
   var modal = document.getElementById('commit-modal');
   var msgInput = document.getElementById('commit-message');
+  var btnGitStatus = document.getElementById('btn-git-status');
   var btnCommit = document.getElementById('btn-commit');
   var btnPush = document.getElementById('btn-push');
   var btnEngage = document.getElementById('btn-commit-engage');
   var btnCancel = document.getElementById('btn-commit-cancel');
   var gitStatus = document.getElementById('git-status');
+
+  btnGitStatus.addEventListener('click', function() {
+    window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'beep' }));
+    updateGitStatus();
+  });
 
   btnCommit.addEventListener('click', function() {
     modal.hidden = false;

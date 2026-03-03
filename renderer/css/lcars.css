@@ -18,6 +18,12 @@
        url('../fonts/Antonio/Antonio-Bold.woff') format('woff');
 }
 
+@font-face {
+  font-family: 'Fira Code';
+  font-weight: 400;
+  src: url('../fonts/FiraCode/FiraCode-Regular.woff2') format('woff2');
+}
+
 /* ===== Reset ===== */
 
 *, *:after, *:before { box-sizing: border-box; }

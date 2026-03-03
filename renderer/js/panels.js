@@ -39,12 +39,15 @@ async function updateMetrics() {
 async function updateGitStatus() {
   try {
     var g = await window.lcarsAPI.getGitStatus();
-    document.getElementById('git-branch').textContent = g.isRepo
-      ? g.branch
-      : 'No channel';
-    document.getElementById('git-status').textContent = g.isRepo
-      ? 'Mod: ' + g.modified + ' | Stg: ' + g.staged + ' | New: ' + g.untracked
-      : '---';
+    var linkEl = document.getElementById('git-link');
+    var statusEl = document.getElementById('git-status');
+    if (g.isRepo) {
+      linkEl.textContent = 'SUBSPACE LINK ESTABLISHED TO ' + g.project.toUpperCase() + ':' + g.branch.toUpperCase();
+      statusEl.textContent = 'Mod: ' + g.modified + ' | Stg: ' + g.staged + ' | New: ' + g.untracked;
+    } else {
+      linkEl.textContent = 'NO SUBSPACE LINK';
+      statusEl.textContent = '---';
+    }
   } catch (e) {
     console.error('Git status failed:', e);
   }

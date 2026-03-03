@@ -1,26 +1,32 @@
 :root {
-  /* LCARS Classic Color Palette — from LCARS-24.2 by Jim Robertus */
-  --african-violet: #c9f;
-  --bluey: #89f;
-  --butterscotch: #f96;
-  --gold: #fa0;
-  --golden-orange: #f90;
-  --ice: #9cf;
-  --orange: #f80;
-  --red: #c44;
-  --sunflower: #fc9;
-  --almond-creme: #fba;
-  --moonlit-violet: #96f;
-  --sky: #aaf;
+  /* LCARS Classic Color Palette — exact values from LCARS-24.2 classic.css */
+  --african-violet: #CC99FF;
+  --bluey: #8899FF;
+  --butterscotch: #FF9966;
+  --gold: #FFAA00;
+  --golden-orange: #FF9900;
+  --ice: #99CCFF;
+  --orange: #FF8800;
+  --red: #CC4444;
+  --sunflower: #FFCC99;
+  --almond-creme: #FFBBAA;
+  --moonlit-violet: #9966FF;
+  --sky: #AAAAFF;
 
-  /* Structural assignments */
+  /* Structural assignments — Classic theme defaults */
   --left-frame-top-color: var(--bluey);
   --left-frame-color: var(--red);
   --corner-color-top: var(--bluey);
   --corner-color-bottom: var(--red);
   --panel-1-color: var(--african-violet);
+  --panel-4-color: var(--red);
+  --panel-5-color: var(--orange);
+  --panel-6-color: var(--butterscotch);
+  --panel-7-color: var(--bluey);
+  --panel-8-color: var(--butterscotch);
+  --panel-10-color: var(--orange);
   --banner-color: var(--orange);
-  --data-cascade-color: var(--golden-orange);
+  --data-cascade-color: var(--orange);
   --font-color: var(--african-violet);
 
   /* Bar colors */
@@ -34,14 +40,6 @@
   --bar-8-color: var(--red);
   --bar-9-color: var(--african-violet);
   --bar-10-color: var(--butterscotch);
-
-  /* Panel colors */
-  --panel-4-color: var(--red);
-  --panel-5-color: var(--orange);
-  --panel-6-color: var(--butterscotch);
-  --panel-7-color: var(--bluey);
-  --panel-8-color: var(--butterscotch);
-  --panel-10-color: var(--orange);
 
   /* Nav button colors */
   --nav-1-color: var(--bluey);

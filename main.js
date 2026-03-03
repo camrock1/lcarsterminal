@@ -97,18 +97,33 @@ app.whenReady().then(() => {
       const git = simpleGit(cwd);
       const isRepo = await git.checkIsRepo();
       if (!isRepo) {
-        return { branch: 'N/A', modified: 0, staged: 0, untracked: 0, isRepo: false };
+        return { branch: 'N/A', modified: 0, staged: 0, untracked: 0, isRepo: false, project: '' };
       }
       const status = await git.status();
+      // Get project name from remote URL or directory name
+      let project = '';
+      try {
+        const remotes = await git.getRemotes(true);
+        const origin = remotes.find(r => r.name === 'origin');
+        if (origin && origin.refs && origin.refs.fetch) {
+          const match = origin.refs.fetch.match(/\/([^/]+?)(?:\.git)?$/);
+          if (match) project = match[1];
+        }
+      } catch {}
+      if (!project) {
+        const root = await git.revparse(['--show-toplevel']);
+        project = path.basename(root.trim());
+      }
       return {
         branch: status.current || 'NONE',
         modified: status.modified.length,
         staged: status.staged.length,
         untracked: status.not_added.length,
         isRepo: true,
+        project: project,
       };
     } catch {
-      return { branch: 'N/A', modified: 0, staged: 0, untracked: 0, isRepo: false };
+      return { branch: 'N/A', modified: 0, staged: 0, untracked: 0, isRepo: false, project: '' };
     }
   });
 

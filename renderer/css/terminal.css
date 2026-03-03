@@ -1,0 +1,5 @@
+/* xterm.js overrides — layout handled by lcars.css */
+
+.xterm-viewport {
+  overflow-y: auto !important;
+}

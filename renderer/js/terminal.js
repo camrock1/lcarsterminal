@@ -3,8 +3,8 @@ function initTerminal(container) {
 
   var terminal = new Terminal({
     cursorBlink: true,
-    fontSize: 14,
-    fontFamily: "'Antonio', sans-serif",
+    fontSize: 16,
+    fontFamily: "'Fira Code', monospace",
     theme: {
       background: '#000000',
       foreground: '#FF9900',
