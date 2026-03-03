@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
+const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const pty = require('node-pty');
@@ -8,6 +9,17 @@ const simpleGit = require('simple-git');
 
 let mainWindow;
 let ptyProcess;
+
+function getPtyCwd() {
+  if (!ptyProcess) return process.env.HOME || os.homedir();
+  try {
+    // macOS: use lsof to get the cwd of the shell process
+    const output = execSync(`lsof -a -d cwd -p ${ptyProcess.pid} -Fn 2>/dev/null`, { encoding: 'utf-8' });
+    const match = output.match(/\nn(.+)/);
+    if (match) return match[1];
+  } catch {}
+  return process.env.HOME || os.homedir();
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -93,7 +105,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('git:status', async () => {
     try {
-      const cwd = process.env.HOME || os.homedir();
+      const cwd = getPtyCwd();
       const git = simpleGit(cwd);
       const isRepo = await git.checkIsRepo();
       if (!isRepo) {
@@ -129,7 +141,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('git:commit', async (_event, message) => {
     try {
-      const git = simpleGit();
+      const git = simpleGit(getPtyCwd());
       await git.add('-A');
       await git.commit(message);
       return { success: true };
@@ -140,7 +152,7 @@ app.whenReady().then(() => {
 
   ipcMain.handle('git:push', async () => {
     try {
-      const git = simpleGit();
+      const git = simpleGit(getPtyCwd());
       await git.push();
       return { success: true };
     } catch (e) {
@@ -193,7 +205,7 @@ app.whenReady().then(() => {
   // === Directory IPC ===
 
   ipcMain.handle('directory:get', async () => {
-    const cwd = process.env.HOME || os.homedir();
+    const cwd = getPtyCwd();
     try {
       const entries = fs.readdirSync(cwd);
       return { path: cwd, fileCount: entries.length };

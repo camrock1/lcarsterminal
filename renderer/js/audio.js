@@ -27,6 +27,7 @@ function initAudio() {
     audioEnabled = !audioEnabled;
     localStorage.setItem('lcars-audio', String(audioEnabled));
     updateAudioButton();
+    lcarsLog('AUDIO SUBSYSTEM — ' + (audioEnabled ? 'ENABLED' : 'DISABLED'));
     if (audioEnabled) playSound('beep');
   });
 

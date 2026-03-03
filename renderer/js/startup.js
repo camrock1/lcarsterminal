@@ -10,32 +10,6 @@ var BOOT_LINES = [
   'Welcome aboard.',
 ];
 
-function generateDataCascade() {
-  var container = document.getElementById('data-cascade');
-  if (!container) return;
-
-  var numColumns = 16;
-  var rowClasses = ['dc-row-1','dc-row-1','dc-row-2','dc-row-3','dc-row-3','dc-row-4','dc-row-5','dc-row-6','dc-row-7'];
-
-  for (var c = 0; c < numColumns; c++) {
-    var col = document.createElement('div');
-    col.className = 'data-column';
-    for (var r = 0; r < rowClasses.length; r++) {
-      var cell = document.createElement('div');
-      cell.className = rowClasses[r];
-      // Generate random numbers of varying length
-      var len = Math.floor(Math.random() * 6) + 1;
-      var num = '';
-      for (var d = 0; d < len; d++) {
-        num += Math.floor(Math.random() * 10);
-      }
-      cell.textContent = num;
-      col.appendChild(cell);
-    }
-    container.appendChild(col);
-  }
-}
-
 function runStartupSequence() {
   return new Promise(function(resolve) {
     var elements = [
@@ -87,6 +61,7 @@ function runStartupSequence() {
         bootText.remove();
         if (termContainer) termContainer.style.display = '';
         playSound('beep');
+        lcarsLog('BOOT SEQUENCE COMPLETE — ALL SYSTEMS NOMINAL');
         resolve();
       }, totalTime);
     }, 500);

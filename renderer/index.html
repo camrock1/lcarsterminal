@@ -20,20 +20,20 @@
   <!-- ===== TOP SECTION ===== -->
   <div class="wrap" id="top-wrap">
     <div class="left-frame-top">
-      <div class="panel-1">LCARS</div>
+      <div class="panel-1">
+        <img id="schematic-img" class="schematic" src="images/schematic.png" alt="LCARS Schematic" onerror="this.style.display='none'">
+        <span class="panel-1-label">LCARS</span>
+      </div>
       <div class="panel-2">02<span class="hop">-262000</span></div>
     </div>
     <div class="right-frame-top">
       <div class="banner" id="banner-title">LCARS ACCESS TERMINAL</div>
-      <div class="data-cascade-button-group">
-        <div class="data-cascade-wrapper" id="data-cascade"></div>
-        <nav class="top-nav">
-          <button id="btn-theme">THEME</button>
-          <button id="btn-audio">AUDIO OFF</button>
-          <button id="dir-readout">PATH: ---</button>
-          <button id="claude-status">NEURAL NET: STANDBY</button>
-        </nav>
-      </div>
+      <nav class="top-nav top-nav-sm">
+        <button id="btn-theme">THEME</button>
+        <button id="btn-audio">AUDIO OFF</button>
+        <button id="claude-status">NEURAL NET: STANDBY</button>
+      </nav>
+      <div id="activity-log" class="activity-log"></div>
       <div class="bar-panel first-bar-panel">
         <div class="bar-1"></div>
         <div class="bar-2"></div>
@@ -65,7 +65,9 @@
         <div class="panel-6">
           <span id="process-list" class="panel-data">---</span>
         </div>
-        <div class="panel-7">07<span class="hop">-081940</span></div>
+        <div class="panel-7">
+          <span id="dir-readout" class="panel-data">PATH: ---</span>
+        </div>
         <div class="panel-8">08<span class="hop">-47148</span></div>
       </div>
       <div>
@@ -119,6 +121,7 @@
   <!-- Scripts -->
   <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
   <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="js/activity-log.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/terminal.js"></script>

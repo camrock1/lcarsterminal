@@ -29,6 +29,7 @@ async function updateMetrics() {
     document.getElementById('cpu-value').textContent = m.cpuPercent + '%';
     document.getElementById('mem-fill').style.width = m.memPercent + '%';
     document.getElementById('mem-value').textContent = m.memUsedGb + 'G / ' + m.memTotalGb + 'G';
+    lcarsLog('SYS METRICS — CPU ' + m.cpuPercent + '% / MEM ' + m.memUsedGb + 'G OF ' + m.memTotalGb + 'G');
   } catch (e) {
     console.error('Metrics update failed:', e);
   }
@@ -44,9 +45,11 @@ async function updateGitStatus() {
     if (g.isRepo) {
       linkEl.textContent = 'SUBSPACE LINK ESTABLISHED TO ' + g.project.toUpperCase() + ':' + g.branch.toUpperCase();
       statusEl.textContent = 'Mod: ' + g.modified + ' | Stg: ' + g.staged + ' | New: ' + g.untracked;
+      lcarsLog('GIT STATUS — ' + g.project.toUpperCase() + ':' + g.branch.toUpperCase() + ' MOD:' + g.modified + ' STG:' + g.staged + ' NEW:' + g.untracked);
     } else {
       linkEl.textContent = 'NO SUBSPACE LINK';
       statusEl.textContent = '---';
+      lcarsLog('GIT STATUS — NO REPOSITORY DETECTED');
     }
   } catch (e) {
     console.error('Git status failed:', e);
@@ -67,6 +70,8 @@ async function updateProcesses() {
       var name = p.name.substring(0, 20);
       return '<div class="lcars-readout-sm">' + name + ' \u2014 ' + p.cpu + '%</div>';
     }).join('');
+    var topProc = procs[0];
+    lcarsLog('PROC SCAN — TOP: ' + topProc.name.toUpperCase() + ' AT ' + topProc.cpu + '% CPU');
   } catch (e) {
     console.error('Process update failed:', e);
   }
@@ -81,6 +86,7 @@ async function updateClaudeStatus() {
     if (c.active) {
       el.textContent = 'Neural Interface: Active';
       el.classList.add('lcars-pulse');
+      lcarsLog('NEURAL NET — ACTIVE PROCESS DETECTED');
     } else {
       el.textContent = 'Neural Interface: Standby';
       el.classList.remove('lcars-pulse');
@@ -97,7 +103,8 @@ async function updateDirectory() {
     var d = await window.lcarsAPI.getDirectory();
     var shortPath = d.path.replace(/^\/Users\/[^/]+/, '~');
     document.getElementById('dir-readout').textContent =
-      'Path: ' + shortPath + ' (' + d.fileCount + ' obj)';
+      'PATH: ' + shortPath + ' (' + d.fileCount + ' obj)';
+    lcarsLog('DIR SCAN — ' + shortPath + ' — ' + d.fileCount + ' OBJECTS');
   } catch (e) {
     console.error('Directory update failed:', e);
   }

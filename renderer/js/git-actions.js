@@ -10,6 +10,7 @@ function initGitActions() {
 
   btnGitStatus.addEventListener('click', function() {
     window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'beep' }));
+    lcarsLog('MANUAL GIT STATUS REQUEST — POLLING SUBSPACE LINK');
     updateGitStatus();
   });
 
@@ -32,29 +33,35 @@ function initGitActions() {
     gitStatus.textContent = 'Committing...';
     window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'transmit' }));
 
+    lcarsLog('COMMITTING TO SUBSPACE CHANNEL — "' + message.substring(0, 40) + '"');
     var result = await window.lcarsAPI.gitCommit(message);
     modal.hidden = true;
 
     if (result.success) {
       gitStatus.textContent = 'Commit successful';
+      lcarsLog('COMMIT SUCCESSFUL — DATA STORED');
       window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
     } else {
       gitStatus.textContent = 'Commit failed';
+      lcarsLog('COMMIT FAILED — ' + (result.error || 'UNKNOWN ERROR').toUpperCase());
       window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'error' }));
     }
   });
 
   btnPush.addEventListener('click', async function() {
     gitStatus.textContent = 'Transmitting...';
+    lcarsLog('INITIATING SUBSPACE TRANSMISSION — PUSH IN PROGRESS');
     window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'transmit' }));
 
     var result = await window.lcarsAPI.gitPush();
 
     if (result.success) {
       gitStatus.textContent = 'Transmission complete';
+      lcarsLog('SUBSPACE TRANSMISSION COMPLETE');
       window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
     } else {
       gitStatus.textContent = 'Transmission failed';
+      lcarsLog('TRANSMISSION FAILED — ' + (result.error || 'UNKNOWN ERROR').toUpperCase());
       window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'error' }));
     }
   });

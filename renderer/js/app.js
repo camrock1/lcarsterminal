@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', async function() {
   var container = document.getElementById('terminal-container');
 
-  // Init audio first (so startup sounds work)
+  // Init activity log and audio first
+  initActivityLog();
   initAudio();
-
-  // Generate decorative data cascade
-  generateDataCascade();
 
   // Load themes
   await initThemes();

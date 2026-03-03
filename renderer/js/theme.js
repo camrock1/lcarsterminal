@@ -75,6 +75,7 @@ async function initThemes() {
   document.getElementById('btn-theme').addEventListener('click', function() {
     currentThemeIndex = (currentThemeIndex + 1) % themes.length;
     applyTheme(themes[currentThemeIndex]);
+    lcarsLog('THEME LOADED — ' + themes[currentThemeIndex].name.toUpperCase());
     window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
   });
 }
