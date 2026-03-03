@@ -1,0 +1,15 @@
+{
+  "name": "Operations",
+  "africanViolet": "#c9f",
+  "bluey": "#89f",
+  "red": "#c44",
+  "butterscotch": "#f96",
+  "orange": "#f80",
+  "goldenOrange": "#f90",
+  "gold": "#fa0",
+  "sunflower": "#fc9",
+  "ice": "#9cf",
+  "almondCreme": "#fba",
+  "terminalForeground": "#f90",
+  "terminalBackground": "#000000"
+}

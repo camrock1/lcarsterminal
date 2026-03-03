@@ -1,0 +1,19 @@
+{
+  "name": "Sciences",
+  "africanViolet": "#79c",
+  "bluey": "#99f",
+  "red": "#568",
+  "butterscotch": "#6cc",
+  "orange": "#69c",
+  "goldenOrange": "#9cf",
+  "gold": "#adf",
+  "sunflower": "#adf",
+  "ice": "#cdf",
+  "almondCreme": "#9be",
+  "terminalForeground": "#cdf",
+  "terminalBackground": "#000000",
+  "leftFrameTopColor": "#99f",
+  "leftFrameColor": "#568",
+  "bannerColor": "#69c",
+  "dataCascadeColor": "#9cf"
+}

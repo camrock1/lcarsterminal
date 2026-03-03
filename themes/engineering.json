@@ -1,0 +1,19 @@
+{
+  "name": "Engineering",
+  "africanViolet": "#c76",
+  "bluey": "#c63",
+  "red": "#942",
+  "butterscotch": "#f96",
+  "orange": "#fc3",
+  "goldenOrange": "#f90",
+  "gold": "#fa0",
+  "sunflower": "#fc9",
+  "ice": "#fc9",
+  "almondCreme": "#fba",
+  "terminalForeground": "#fc9",
+  "terminalBackground": "#000000",
+  "leftFrameTopColor": "#c63",
+  "leftFrameColor": "#942",
+  "bannerColor": "#fc3",
+  "dataCascadeColor": "#f90"
+}

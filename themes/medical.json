@@ -1,0 +1,19 @@
+{
+  "name": "Medical",
+  "africanViolet": "#6c9",
+  "bluey": "#9cf",
+  "red": "#476",
+  "butterscotch": "#6c9",
+  "orange": "#9db",
+  "goldenOrange": "#9db",
+  "gold": "#ccf",
+  "sunflower": "#cfe",
+  "ice": "#cfe",
+  "almondCreme": "#9cf",
+  "terminalForeground": "#cfe",
+  "terminalBackground": "#000000",
+  "leftFrameTopColor": "#9cf",
+  "leftFrameColor": "#476",
+  "bannerColor": "#9db",
+  "dataCascadeColor": "#6c9"
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LCARS Terminal</title>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/lcars.css">
+</head>
+<body>
+  <div class="headtrim"></div>
+
+  <!-- Audio elements for LCARS sound effects -->
+  <audio id="audio1" src="sounds/beep1.mp3" preload="auto"></audio>
+  <audio id="audio2" src="sounds/beep2.mp3" preload="auto"></audio>
+  <audio id="audio3" src="sounds/beep3.mp3" preload="auto"></audio>
+  <audio id="audio4" src="sounds/beep4.mp3" preload="auto"></audio>
+
+  <!-- ===== TOP SECTION ===== -->
+  <div class="wrap" id="top-wrap">
+    <div class="left-frame-top">
+      <div class="panel-1">LCARS</div>
+      <div class="panel-2">02<span class="hop">-262000</span></div>
+    </div>
+    <div class="right-frame-top">
+      <div class="banner" id="banner-title">LCARS ACCESS TERMINAL</div>
+      <div class="data-cascade-button-group">
+        <div class="data-cascade-wrapper" id="data-cascade"></div>
+        <nav class="top-nav">
+          <button id="btn-theme">THEME</button>
+          <button id="btn-audio">AUDIO OFF</button>
+          <button id="dir-readout">PATH: ---</button>
+          <button id="claude-status">NEURAL NET: STANDBY</button>
+        </nav>
+      </div>
+      <div class="bar-panel first-bar-panel">
+        <div class="bar-1"></div>
+        <div class="bar-2"></div>
+        <div class="bar-3"></div>
+        <div class="bar-4"></div>
+        <div class="bar-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM SECTION ===== -->
+  <div class="wrap" id="gap">
+
+    <!-- Sidebar -->
+    <div class="left-frame">
+      <div>
+        <div class="panel-3">
+          <span id="stardate" class="panel-data-light">STARDATE ---</span>
+        </div>
+        <div class="panel-4">
+          <span id="git-branch" class="panel-data">---</span>
+          <span id="git-status" class="panel-data">---</span>
+        </div>
+        <div class="panel-5">
+          <button id="btn-commit" class="sidebar-btn">COMMIT</button>
+          <button id="btn-push" class="sidebar-btn">TRANSMIT</button>
+        </div>
+        <div class="panel-6">
+          <span id="process-list" class="panel-data">---</span>
+        </div>
+        <div class="panel-7">07<span class="hop">-081940</span></div>
+        <div class="panel-8">08<span class="hop">-47148</span></div>
+      </div>
+      <div>
+        <div class="panel-10">10<span class="hop">-31</span></div>
+      </div>
+    </div>
+
+    <!-- Terminal area -->
+    <div class="right-frame">
+      <div class="bar-panel">
+        <div class="bar-6"></div>
+        <div class="bar-7"></div>
+        <div class="bar-8"></div>
+        <div class="bar-9"></div>
+        <div class="bar-10"></div>
+      </div>
+      <div id="terminal-container"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== BOTTOM METRICS BAR ===== -->
+  <div id="bottom-bar">
+    <div class="lcars-metric">
+      <span class="lcars-metric-label">PROCESSING CORE</span>
+      <div class="lcars-metric-bar"><div class="lcars-metric-fill" id="cpu-fill"></div></div>
+      <span class="lcars-metric-value" id="cpu-value">--%</span>
+    </div>
+    <div class="lcars-metric">
+      <span class="lcars-metric-label">PRIMARY MEMORY</span>
+      <div class="lcars-metric-bar"><div class="lcars-metric-fill" id="mem-fill"></div></div>
+      <span class="lcars-metric-value" id="mem-value">--G</span>
+    </div>
+    <span id="bottom-title">DATA NODE 188</span>
+  </div>
+
+  <div class="baseboard"></div>
+
+  <!-- Commit modal -->
+  <div id="commit-modal" class="lcars-modal" hidden>
+    <div class="lcars-modal-content">
+      <div class="lcars-modal-header">Commit to Subspace Channel</div>
+      <textarea id="commit-message" class="lcars-input" placeholder="Enter commit message..." rows="3"></textarea>
+      <div class="lcars-modal-actions">
+        <button id="btn-commit-engage" class="modal-btn modal-btn-primary">ENGAGE</button>
+        <button id="btn-commit-cancel" class="modal-btn modal-btn-secondary">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/git-actions.js"></script>
+  <script src="js/startup.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

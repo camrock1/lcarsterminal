@@ -1,0 +1,67 @@
+:root {
+  /* LCARS Classic Color Palette — from LCARS-24.2 by Jim Robertus */
+  --african-violet: #c9f;
+  --bluey: #89f;
+  --butterscotch: #f96;
+  --gold: #fa0;
+  --golden-orange: #f90;
+  --ice: #9cf;
+  --orange: #f80;
+  --red: #c44;
+  --sunflower: #fc9;
+  --almond-creme: #fba;
+  --moonlit-violet: #96f;
+  --sky: #aaf;
+
+  /* Structural assignments */
+  --left-frame-top-color: var(--bluey);
+  --left-frame-color: var(--red);
+  --corner-color-top: var(--bluey);
+  --corner-color-bottom: var(--red);
+  --panel-1-color: var(--african-violet);
+  --banner-color: var(--orange);
+  --data-cascade-color: var(--golden-orange);
+  --font-color: var(--african-violet);
+
+  /* Bar colors */
+  --bar-1-color: var(--bluey);
+  --bar-2-color: var(--orange);
+  --bar-3-color: var(--african-violet);
+  --bar-4-color: var(--african-violet);
+  --bar-5-color: var(--red);
+  --bar-6-color: var(--red);
+  --bar-7-color: var(--butterscotch);
+  --bar-8-color: var(--red);
+  --bar-9-color: var(--african-violet);
+  --bar-10-color: var(--butterscotch);
+
+  /* Panel colors */
+  --panel-4-color: var(--red);
+  --panel-5-color: var(--orange);
+  --panel-6-color: var(--butterscotch);
+  --panel-7-color: var(--bluey);
+  --panel-8-color: var(--butterscotch);
+  --panel-10-color: var(--orange);
+
+  /* Nav button colors */
+  --nav-1-color: var(--bluey);
+  --nav-2-color: var(--butterscotch);
+  --nav-3-color: var(--orange);
+  --nav-4-color: var(--red);
+
+  /* Terminal */
+  --terminal-fg: var(--golden-orange);
+  --terminal-bg: #000;
+
+  /* Sizing */
+  --lfw: 220px;
+  --bar-height: 24px;
+  --divider-height: 8px;
+  --radius-top: 0 0 0 140px;
+  --radius-bottom: 140px 0 0 0;
+  --radius-content-top: 0 0 0 50px;
+  --radius-content-bottom: 50px 0 0 0;
+  --panel-border: 4px solid black;
+  --bar-border: 4px solid black;
+  --left-frame-padding: 0.75rem;
+}
