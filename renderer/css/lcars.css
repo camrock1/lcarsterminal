@@ -125,24 +125,6 @@ button:active {
   height: 160px;
   padding: var(--left-frame-padding);
   border-bottom: var(--panel-border);
-  position: relative;
-  overflow: hidden;
-}
-
-.panel-1-label {
-  position: relative;
-  z-index: 1;
-}
-
-.schematic {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  opacity: 0.6;
-  mix-blend-mode: multiply;
 }
 
 .panel-2 {
@@ -157,9 +139,18 @@ button:active {
 
 .right-frame-top {
   flex: 1;
-  align-content: flex-end;
+  display: flex;
+  flex-direction: column;
   position: relative;
   min-width: 0;
+}
+
+.data-cascade-button-group {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 0;
 }
 
 /* Elbow corner — diagonal fill behind the curve */
@@ -205,8 +196,8 @@ button:active {
 
 .top-nav {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 0.35rem;
   padding: 0.25rem 0;
 }
@@ -232,21 +223,58 @@ button:active {
 .top-nav button:nth-child(3) { background-color: var(--nav-3-color); }
 .top-nav button:nth-child(4) { background-color: var(--nav-4-color); }
 
-/* ===== Activity Log ===== */
+/* ===== Schematic Area ===== */
 
-.activity-log {
-  height: 80px;
+.schematic-area {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  padding: 4px 8px 4px 50px;
+  padding-left: clamp(20px, 3vw, 50px);
+}
+
+.schematic {
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+  opacity: 0.7;
+}
+
+/* ===== Controls Overlay (terminal bottom-right) ===== */
+
+.lcars-controls-overlay {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  width: 40%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* LCARS Control Panel Image */
+.lcars-control-img {
+  width: 360px;
+  opacity: 0.75;
+  display: block;
+  margin-left: auto;
+}
+
+/* Activity Log */
+.activity-log {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
   font-size: 0.6rem;
   line-height: 1.5;
   color: var(--data-cascade-color);
   text-transform: uppercase;
-  opacity: 0.85;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  opacity: 0.7;
+  text-align: right;
 }
+
+.activity-log::-webkit-scrollbar { display: none; }
 
 .activity-log-entry {
   white-space: nowrap;
@@ -345,6 +373,16 @@ button:active {
   justify-content: flex-end;
   min-height: 90px;
   background-color: var(--panel-4-color);
+  font-size: 0.85rem;
+}
+
+.git-repo-label {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: right;
+  word-break: break-all;
 }
 
 .panel-5 {

@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
   }, 150);
 
-  // Init panels and git actions
+  // Init panels, git actions, and radial control
   initPanels();
   initGitActions();
 });

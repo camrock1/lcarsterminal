@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu } = require('electron');
 const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -7,13 +7,12 @@ const os = require('os');
 const si = require('systeminformation');
 const simpleGit = require('simple-git');
 
-let mainWindow;
-let ptyProcess;
+// Map each BrowserWindow ID to its PTY process
+const windows = new Map();
 
-function getPtyCwd() {
+function getPtyCwd(ptyProcess) {
   if (!ptyProcess) return process.env.HOME || os.homedir();
   try {
-    // macOS: use lsof to get the cwd of the shell process
     const output = execSync(`lsof -a -d cwd -p ${ptyProcess.pid} -Fn 2>/dev/null`, { encoding: 'utf-8' });
     const match = output.match(/\nn(.+)/);
     if (match) return match[1];
@@ -21,8 +20,14 @@ function getPtyCwd() {
   return process.env.HOME || os.homedir();
 }
 
+function getPtyForEvent(event) {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return null;
+  return windows.get(win.id) || null;
+}
+
 function createWindow() {
-  mainWindow = new BrowserWindow({
+  const win = new BrowserWindow({
     width: 1400,
     height: 900,
     minWidth: 900,
@@ -36,13 +41,9 @@ function createWindow() {
     },
   });
 
-  mainWindow.loadFile('renderer/index.html');
-}
-
-function createPty() {
+  // Create a dedicated PTY for this window
   const shell = process.env.SHELL || (os.platform() === 'win32' ? 'powershell.exe' : 'zsh');
-
-  ptyProcess = pty.spawn(shell, [], {
+  const ptyProcess = pty.spawn(shell, [], {
     name: 'xterm-256color',
     cols: 80,
     rows: 24,
@@ -51,26 +52,72 @@ function createPty() {
   });
 
   ptyProcess.onData((data) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('pty:data', data);
+    if (!win.isDestroyed()) {
+      win.webContents.send('pty:data', data);
     }
   });
+
+  windows.set(win.id, ptyProcess);
+
+  win.on('closed', () => {
+    ptyProcess.kill();
+    windows.delete(win.id);
+  });
+
+  win.loadFile('renderer/index.html');
+  return win;
 }
 
 app.whenReady().then(() => {
+  const template = [
+    {
+      label: app.name,
+      submenu: [
+        { role: 'about' },
+        { type: 'separator' },
+        { role: 'quit' },
+      ],
+    },
+    {
+      label: 'File',
+      submenu: [
+        { label: 'New Window', accelerator: 'CmdOrCtrl+N', click: () => createWindow() },
+        { role: 'close' },
+      ],
+    },
+    {
+      label: 'Edit',
+      submenu: [
+        { role: 'copy' },
+        { role: 'paste' },
+        { role: 'selectAll' },
+      ],
+    },
+    {
+      label: 'Window',
+      submenu: [
+        { role: 'minimize' },
+        { role: 'zoom' },
+        { type: 'separator' },
+        { role: 'front' },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+
   createWindow();
-  createPty();
 
   // === PTY IPC ===
 
-  ipcMain.on('pty:write', (_event, data) => {
-    ptyProcess.write(data);
+  ipcMain.on('pty:write', (event, data) => {
+    const p = getPtyForEvent(event);
+    if (p) p.write(data);
   });
 
-  ipcMain.on('pty:resize', (_event, { cols, rows }) => {
-    try {
-      ptyProcess.resize(cols, rows);
-    } catch (e) {
+  ipcMain.on('pty:resize', (event, { cols, rows }) => {
+    const p = getPtyForEvent(event);
+    if (!p) return;
+    try { p.resize(cols, rows); } catch (e) {
       console.error('PTY resize error:', e);
     }
   });
@@ -103,16 +150,16 @@ app.whenReady().then(() => {
 
   // === Git IPC ===
 
-  ipcMain.handle('git:status', async () => {
+  ipcMain.handle('git:status', async (event) => {
     try {
-      const cwd = getPtyCwd();
+      const p = getPtyForEvent(event);
+      const cwd = getPtyCwd(p);
       const git = simpleGit(cwd);
       const isRepo = await git.checkIsRepo();
       if (!isRepo) {
         return { branch: 'N/A', modified: 0, staged: 0, untracked: 0, isRepo: false, project: '' };
       }
       const status = await git.status();
-      // Get project name from remote URL or directory name
       let project = '';
       try {
         const remotes = await git.getRemotes(true);
@@ -139,9 +186,10 @@ app.whenReady().then(() => {
     }
   });
 
-  ipcMain.handle('git:commit', async (_event, message) => {
+  ipcMain.handle('git:commit', async (event, message) => {
     try {
-      const git = simpleGit(getPtyCwd());
+      const p = getPtyForEvent(event);
+      const git = simpleGit(getPtyCwd(p));
       await git.add('-A');
       await git.commit(message);
       return { success: true };
@@ -150,9 +198,10 @@ app.whenReady().then(() => {
     }
   });
 
-  ipcMain.handle('git:push', async () => {
+  ipcMain.handle('git:push', async (event) => {
     try {
-      const git = simpleGit(getPtyCwd());
+      const p = getPtyForEvent(event);
+      const git = simpleGit(getPtyCwd(p));
       await git.push();
       return { success: true };
     } catch (e) {
@@ -176,36 +225,25 @@ app.whenReady().then(() => {
   ipcMain.handle('claude:status', async () => {
     const procs = await si.processes();
     const ownPid = process.pid;
-
-    // Look for an active Claude Code CLI process specifically:
-    // - The process name should be 'claude' or 'node' running claude
-    // - Must be using CPU (actively working, not a stale background process)
-    // - Exclude our own Electron process tree
     const claudeProcs = procs.list.filter(p => {
       if (p.pid === ownPid || p.parentPid === ownPid) return false;
-
       const name = (p.name || '').toLowerCase();
       const cmd = (p.command || '').toLowerCase();
-
-      // Match the actual Claude Code CLI process
       const isClaudeProcess =
         name === 'claude' ||
         (cmd.includes('/claude') && !cmd.includes('electron')) ||
         (cmd.includes('claude-code') && !cmd.includes('electron'));
-
       if (!isClaudeProcess) return false;
-
-      // Only count as active if it's using some CPU (not idle/stale)
       return p.cpu > 0.1;
     });
-
     return { active: claudeProcs.length > 0 };
   });
 
   // === Directory IPC ===
 
-  ipcMain.handle('directory:get', async () => {
-    const cwd = getPtyCwd();
+  ipcMain.handle('directory:get', async (event) => {
+    const p = getPtyForEvent(event);
+    const cwd = getPtyCwd(p);
     try {
       const entries = fs.readdirSync(cwd);
       return { path: cwd, fileCount: entries.length };
@@ -213,9 +251,14 @@ app.whenReady().then(() => {
       return { path: cwd, fileCount: 0 };
     }
   });
+
+  // === New Window (Cmd+N / Ctrl+N) ===
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
 });
 
 app.on('window-all-closed', () => {
-  if (ptyProcess) ptyProcess.kill();
   app.quit();
 });

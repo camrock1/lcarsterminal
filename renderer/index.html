@@ -21,19 +21,22 @@
   <div class="wrap" id="top-wrap">
     <div class="left-frame-top">
       <div class="panel-1">
-        <img id="schematic-img" class="schematic" src="images/schematic.png" alt="LCARS Schematic" onerror="this.style.display='none'">
         <span class="panel-1-label">LCARS</span>
       </div>
       <div class="panel-2">02<span class="hop">-262000</span></div>
     </div>
     <div class="right-frame-top">
       <div class="banner" id="banner-title">LCARS ACCESS TERMINAL</div>
-      <nav class="top-nav top-nav-sm">
-        <button id="btn-theme">THEME</button>
-        <button id="btn-audio">AUDIO OFF</button>
-        <button id="claude-status">NEURAL NET: STANDBY</button>
-      </nav>
-      <div id="activity-log" class="activity-log"></div>
+      <div class="data-cascade-button-group">
+        <div class="schematic-area">
+          <img id="schematic-img" class="schematic" src="images/entD.jpeg" alt="LCARS Schematic">
+        </div>
+        <nav class="top-nav top-nav-sm">
+          <button id="btn-theme">THEME</button>
+          <button id="btn-audio">AUDIO OFF</button>
+          <button id="claude-status">NEURAL NET: STANDBY</button>
+        </nav>
+      </div>
       <div class="bar-panel first-bar-panel">
         <div class="bar-1"></div>
         <div class="bar-2"></div>
@@ -55,6 +58,7 @@
         </div>
         <div class="panel-4">
           <span id="git-link" class="panel-data">NO SUBSPACE LINK</span>
+          <span id="git-repo" class="git-repo-label"></span>
           <span id="git-status" class="panel-data">---</span>
         </div>
         <div class="panel-5">
@@ -85,6 +89,10 @@
         <div class="bar-10"></div>
       </div>
       <div id="terminal-container"></div>
+      <div class="lcars-controls-overlay">
+        <div id="activity-log" class="activity-log"></div>
+        <img class="lcars-control-img" src="images/control-panel.jpg" alt="LCARS Control">
+      </div>
     </div>
 
   </div>

@@ -41,13 +41,16 @@ async function updateGitStatus() {
   try {
     var g = await window.lcarsAPI.getGitStatus();
     var linkEl = document.getElementById('git-link');
+    var repoEl = document.getElementById('git-repo');
     var statusEl = document.getElementById('git-status');
     if (g.isRepo) {
-      linkEl.textContent = 'SUBSPACE LINK ESTABLISHED TO ' + g.project.toUpperCase() + ':' + g.branch.toUpperCase();
+      linkEl.textContent = 'SUBSPACE LINK ACTIVE';
+      repoEl.textContent = g.project.toUpperCase() + ':' + g.branch.toUpperCase();
       statusEl.textContent = 'Mod: ' + g.modified + ' | Stg: ' + g.staged + ' | New: ' + g.untracked;
       lcarsLog('GIT STATUS — ' + g.project.toUpperCase() + ':' + g.branch.toUpperCase() + ' MOD:' + g.modified + ' STG:' + g.staged + ' NEW:' + g.untracked);
     } else {
       linkEl.textContent = 'NO SUBSPACE LINK';
+      repoEl.textContent = '';
       statusEl.textContent = '---';
       lcarsLog('GIT STATUS — NO REPOSITORY DETECTED');
     }
@@ -98,15 +101,45 @@ async function updateClaudeStatus() {
 
 // ===== Directory Readout =====
 
+var lastKnownPath = '';
+
 async function updateDirectory() {
   try {
     var d = await window.lcarsAPI.getDirectory();
     var shortPath = d.path.replace(/^\/Users\/[^/]+/, '~');
     document.getElementById('dir-readout').textContent =
       'PATH: ' + shortPath + ' (' + d.fileCount + ' obj)';
-    lcarsLog('DIR SCAN — ' + shortPath + ' — ' + d.fileCount + ' OBJECTS');
+
+    if (d.path !== lastKnownPath) {
+      lastKnownPath = d.path;
+      lcarsLog('DIR CHANGED — ' + shortPath + ' — ' + d.fileCount + ' OBJECTS');
+      updateGitStatus();
+    }
   } catch (e) {
     console.error('Directory update failed:', e);
+  }
+}
+
+// ===== Schematic Cycling =====
+
+var SCHEMATICS = [
+  'images/entD.jpeg',
+  'images/entE.jpg',
+  'images/entC.jpg',
+  'images/entb.webp',
+  'images/Defiant_class_MSD.webp',
+  'images/nebula class.jpg',
+  'images/orig.png',
+  'images/ships.jpg',
+];
+var currentSchematic = 0;
+
+function cycleSchematic() {
+  currentSchematic = (currentSchematic + 1) % SCHEMATICS.length;
+  var img = document.getElementById('schematic-img');
+  if (img) {
+    img.src = SCHEMATICS[currentSchematic];
+    lcarsLog('SCHEMATIC DISPLAY — CYCLING TO ' + SCHEMATICS[currentSchematic].replace('images/', '').toUpperCase());
   }
 }
 
@@ -120,7 +153,6 @@ function initPanels() {
   setInterval(updateMetrics, 3000);
 
   updateGitStatus();
-  setInterval(updateGitStatus, 10000);
 
   updateProcesses();
   setInterval(updateProcesses, 5000);
@@ -130,4 +162,6 @@ function initPanels() {
 
   updateDirectory();
   setInterval(updateDirectory, 10000);
+
+  setInterval(cycleSchematic, 900000); // 15 minutes
 }
