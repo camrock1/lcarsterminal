@@ -671,6 +671,23 @@ body.lcars-edit-mode [data-css-var]:hover {
   outline-offset: -2px;
 }
 
+/* Clickable overlays for elbow corners (pseudo-elements can't be clicked) */
+.corner-edit-overlay {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  left: 0;
+  z-index: 2;
+  display: none;
+}
+
+.corner-edit-top { bottom: var(--bar-height); }
+.corner-edit-bottom { top: var(--bar-height); }
+
+body.lcars-edit-mode .corner-edit-overlay {
+  display: block;
+}
+
 /* ===== Animations ===== */
 
 .lcars-pulse {

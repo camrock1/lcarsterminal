@@ -106,6 +106,17 @@ async function initThemes() {
     clearTimeout(pressTimer);
   });
 
+  // --- Clickable corner overlays for elbow pseudo-elements ---
+  var cornerTop = document.createElement('div');
+  cornerTop.setAttribute('data-css-var', '--corner-color-top');
+  cornerTop.className = 'corner-edit-overlay corner-edit-top';
+  document.querySelector('.right-frame-top').appendChild(cornerTop);
+
+  var cornerBottom = document.createElement('div');
+  cornerBottom.setAttribute('data-css-var', '--corner-color-bottom');
+  cornerBottom.className = 'corner-edit-overlay corner-edit-bottom';
+  document.querySelector('.right-frame').appendChild(cornerBottom);
+
   // --- Edit mode click handler (delegated) ---
   document.body.addEventListener('click', function(e) {
     if (!editMode) return;
@@ -136,13 +147,17 @@ function toggleEditMode() {
   }
 }
 
+// Keys that should never appear in the cycling palette
+var PALETTE_SKIP = { name: 1, file: 1, terminalBackground: 1 };
+
 function buildPalette() {
   var theme = themes[currentThemeIndex];
   var seen = {};
   var palette = [];
-  for (var key in CSS_VAR_MAP) {
+  for (var key in theme) {
+    if (PALETTE_SKIP[key]) continue;
     var val = theme[key];
-    if (val) {
+    if (typeof val === 'string' && val.charAt(0) === '#') {
       var upper = val.toUpperCase();
       if (!seen[upper]) {
         seen[upper] = true;
@@ -150,16 +165,6 @@ function buildPalette() {
       }
     }
   }
-  // Also pull resolved defaults from computed styles for vars that the theme doesn't override
-  var root = document.documentElement;
-  var computed = getComputedStyle(root);
-  ALL_THEME_VARS.forEach(function(v) {
-    var val = computed.getPropertyValue(v).trim().toUpperCase();
-    if (val && !seen[val]) {
-      seen[val] = true;
-      palette.push(val);
-    }
-  });
   return palette;
 }
 
