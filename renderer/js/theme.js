@@ -58,8 +58,15 @@ var CSS_VAR_MAP = {
   terminalBackground: '--terminal-bg',
 };
 
+// Reverse map: CSS variable name → JSON key
+var REVERSE_VAR_MAP = {};
+for (var k in CSS_VAR_MAP) {
+  REVERSE_VAR_MAP[CSS_VAR_MAP[k]] = k;
+}
+
 var themes = [];
 var currentThemeIndex = 0;
+var editMode = false;
 
 async function initThemes() {
   themes = await window.lcarsAPI.getThemes();
@@ -72,12 +79,137 @@ async function initThemes() {
 
   applyTheme(themes[currentThemeIndex]);
 
-  document.getElementById('btn-theme').addEventListener('click', function() {
-    currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-    applyTheme(themes[currentThemeIndex]);
-    lcarsLog('THEME LOADED — ' + themes[currentThemeIndex].name.toUpperCase());
-    window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
+  // --- Long-press detection on THEME button ---
+  var btnTheme = document.getElementById('btn-theme');
+  var pressTimer = null;
+  var longPressed = false;
+
+  btnTheme.addEventListener('mousedown', function() {
+    longPressed = false;
+    pressTimer = setTimeout(function() {
+      longPressed = true;
+      toggleEditMode();
+    }, 500);
   });
+
+  btnTheme.addEventListener('mouseup', function() {
+    clearTimeout(pressTimer);
+    if (!longPressed && !editMode) {
+      currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+      applyTheme(themes[currentThemeIndex]);
+      lcarsLog('THEME LOADED — ' + themes[currentThemeIndex].name.toUpperCase());
+      window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
+    }
+  });
+
+  btnTheme.addEventListener('mouseleave', function() {
+    clearTimeout(pressTimer);
+  });
+
+  // --- Edit mode click handler (delegated) ---
+  document.body.addEventListener('click', function(e) {
+    if (!editMode) return;
+    var target = e.target.closest('[data-css-var]');
+    if (!target) return;
+    // Don't cycle on the THEME button itself — it controls edit mode
+    if (target.id === 'btn-theme') return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    cycleColor(target);
+  }, true);
+}
+
+function toggleEditMode() {
+  editMode = !editMode;
+  document.body.classList.toggle('lcars-edit-mode', editMode);
+
+  var btnTheme = document.getElementById('btn-theme');
+  btnTheme.classList.toggle('lcars-pulse', editMode);
+
+  if (editMode) {
+    lcarsLog('EDIT MODE ENGAGED');
+    window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'deny' }));
+  } else {
+    lcarsLog('EDIT MODE DISENGAGED');
+    window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
+  }
+}
+
+function buildPalette() {
+  var theme = themes[currentThemeIndex];
+  var seen = {};
+  var palette = [];
+  for (var key in CSS_VAR_MAP) {
+    var val = theme[key];
+    if (val) {
+      var upper = val.toUpperCase();
+      if (!seen[upper]) {
+        seen[upper] = true;
+        palette.push(upper);
+      }
+    }
+  }
+  // Also pull resolved defaults from computed styles for vars that the theme doesn't override
+  var root = document.documentElement;
+  var computed = getComputedStyle(root);
+  ALL_THEME_VARS.forEach(function(v) {
+    var val = computed.getPropertyValue(v).trim().toUpperCase();
+    if (val && !seen[val]) {
+      seen[val] = true;
+      palette.push(val);
+    }
+  });
+  return palette;
+}
+
+function rgbToHex(rgb) {
+  var match = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+  if (!match) return rgb.toUpperCase();
+  return '#' + [match[1], match[2], match[3]].map(function(x) {
+    return parseInt(x, 10).toString(16).padStart(2, '0');
+  }).join('').toUpperCase();
+}
+
+function cycleColor(el) {
+  var cssVar = el.getAttribute('data-css-var');
+  var palette = buildPalette();
+  if (palette.length === 0) return;
+
+  // Get the current resolved color for this element's CSS var
+  var computed = getComputedStyle(document.documentElement);
+  var currentRaw = computed.getPropertyValue(cssVar).trim();
+  var current = currentRaw.startsWith('#') ? currentRaw.toUpperCase() : rgbToHex(currentRaw);
+
+  // Find current index in palette, advance to next
+  var idx = palette.indexOf(current);
+  var next = palette[(idx + 1) % palette.length];
+
+  // Apply to the root
+  document.documentElement.style.setProperty(cssVar, next);
+
+  // Update the in-memory theme object
+  var jsonKey = REVERSE_VAR_MAP[cssVar];
+  if (jsonKey) {
+    themes[currentThemeIndex][jsonKey] = next;
+    saveCurrentTheme();
+  }
+
+  window.dispatchEvent(new CustomEvent('lcars:sound', { detail: 'chirp' }));
+}
+
+function saveCurrentTheme() {
+  var theme = themes[currentThemeIndex];
+  if (!theme.file) return;
+
+  // Build a clean object without the 'file' property (added at load time)
+  var toSave = {};
+  for (var key in theme) {
+    if (key !== 'file') {
+      toSave[key] = theme[key];
+    }
+  }
+  window.lcarsAPI.saveTheme(theme.file, toSave);
 }
 
 function applyTheme(theme) {

@@ -107,13 +107,14 @@ button:active {
 .left-frame-top {
   width: var(--lfw);
   background-color: var(--left-frame-top-color);
-  border-radius: var(--radius-top);
+  border-radius: 0 0 0 var(--elbow-radius);
   text-align: right;
   font-size: 1rem;
   font-weight: bold;
   color: black;
   text-transform: uppercase;
   user-select: none;
+  overflow: hidden;
 }
 
 .panel-1 {
@@ -139,18 +140,15 @@ button:active {
 
 .right-frame-top {
   flex: 1;
-  display: flex;
-  flex-direction: column;
+  align-content: flex-end;
   position: relative;
   min-width: 0;
 }
 
 .data-cascade-button-group {
-  flex: 1;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  min-height: 0;
 }
 
 /* Elbow corner — diagonal fill behind the curve */
@@ -223,20 +221,16 @@ button:active {
 .top-nav button:nth-child(3) { background-color: var(--nav-3-color); }
 .top-nav button:nth-child(4) { background-color: var(--nav-4-color); }
 
-/* ===== Schematic Area ===== */
-
-.schematic-area {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  padding-left: clamp(20px, 3vw, 50px);
-}
+/* ===== Schematic ===== */
 
 .schematic {
-  height: 100%;
-  object-fit: contain;
-  object-position: left top;
+  position: absolute;
+  left: clamp(20px, 3vw, 50px);
+  top: calc((100% - var(--bar-height) - 10px) / 2);
+  transform: translateY(-50%);
+  max-height: calc(100% - var(--bar-height) - 20px);
   opacity: 0.7;
+  z-index: -1;
 }
 
 /* ===== Controls Overlay (terminal bottom-right) ===== */
@@ -329,7 +323,7 @@ button:active {
   flex-direction: column;
   justify-content: space-between;
   background-color: var(--left-frame-color);
-  border-radius: var(--radius-bottom);
+  border-radius: var(--elbow-radius) 0 0 0;
   text-align: right;
   font-size: 0.85rem;
   font-weight: bold;
@@ -662,6 +656,19 @@ button:active {
 
 .modal-btn-secondary {
   background-color: var(--bluey);
+}
+
+/* ===== Edit Mode ===== */
+
+body.lcars-edit-mode [data-css-var] {
+  cursor: pointer;
+  outline: 1px dashed rgba(255, 255, 255, 0.3);
+  outline-offset: -1px;
+}
+
+body.lcars-edit-mode [data-css-var]:hover {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: -2px;
 }
 
 /* ===== Animations ===== */

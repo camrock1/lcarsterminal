@@ -133,6 +133,11 @@ app.whenReady().then(() => {
     });
   });
 
+  ipcMain.handle('theme:save', (event, { file, theme }) => {
+    const themePath = path.join(__dirname, 'themes', file);
+    fs.writeFileSync(themePath, JSON.stringify(theme, null, 2) + '\n');
+  });
+
   // === System Metrics IPC ===
 
   ipcMain.handle('metrics:get', async () => {

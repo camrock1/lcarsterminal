@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('lcarsAPI', {
 
   // Themes
   getThemes: () => ipcRenderer.invoke('theme:list'),
+  saveTheme: (file, theme) => ipcRenderer.invoke('theme:save', { file, theme }),
 
   // System metrics
   getMetrics: () => ipcRenderer.invoke('metrics:get'),

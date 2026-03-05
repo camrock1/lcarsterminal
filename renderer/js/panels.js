@@ -132,7 +132,7 @@ var SCHEMATICS = [
   'images/orig.png',
   'images/ships.jpg',
 ];
-var currentSchematic = 0;
+var currentSchematic = Math.floor(Math.random() * SCHEMATICS.length);
 
 function cycleSchematic() {
   currentSchematic = (currentSchematic + 1) % SCHEMATICS.length;
@@ -162,6 +162,9 @@ function initPanels() {
 
   updateDirectory();
   setInterval(updateDirectory, 10000);
+
+  var img = document.getElementById('schematic-img');
+  if (img) img.src = SCHEMATICS[currentSchematic];
 
   setInterval(cycleSchematic, 900000); // 15 minutes
 }
